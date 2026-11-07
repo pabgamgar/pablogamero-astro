@@ -4,7 +4,7 @@ description: "¿De qué forma manejan la organización de información en carpet
 translationKey: "folder-organization"
 date: 2026-01-28
 tags: ["webapp", "publicar"]
-project: "folderssh"
+project: "folders.sh"
 draft: false
 ---
 
@@ -14,7 +14,7 @@ A lo largo de los años me he encontrado con varios planteamientos: El método P
 
 El problema principal, en mi opinión, es que las carpetas son inherentemente lineales. Un archivo normalmente pertenence a más de un contexto: dos proyectos, un proyecto y un área, material de referencia y trabajo activo. ¿Cúal es la solución? ¿Duplicar el archivo? ¿Utilizar symlinks? ¿Elegir una carpeta y acordarte más tarde que está ahí?
 
-Aún no he encontrado la respuesta, y eso es un debate para otro día. Lo sí quería, y podía soluciones, es ver cómo otras personal se organizan.
+Aún no he encontrado la respuesta, y eso es un debate para otro día. Lo que sí quería, y podía solucionar, era ver cómo se organizan otras personas.
 
 Por esta razón he desarrollado una web simple donde se pueden compartir, ver y descargar estructuras de carpetas, así cómo votarlas, guardarlas en favoritos e inspirarte.
 

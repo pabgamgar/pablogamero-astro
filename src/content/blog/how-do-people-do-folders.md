@@ -4,7 +4,7 @@ description: "How do other people structure folders for projects and long-term d
 translationKey: "folder-organization"
 date: 2026-01-28
 tags: ["webapp", "shipping"]
-project: "folderssh"
+project: "folders.sh"
 draft: false
 ---
 
@@ -32,13 +32,13 @@ Because this felt like a contained project, I used it as an excuse to try someth
 
 For auth and database I used Supabase, which fit perfectly for an early MVP. The schema is as simple and boring as it gets: one table for folder structures, one for upvotes, one for favourites. That's it.
 
-Fors hosting, of course, I went with Vercel simply because it removes friction, perfect for a v1.
+For hosting, of course, I went with Vercel simply because it removes friction, perfect for a v1.
 
 ## What now?
 
 It's live. I shared it. Now I'm watching what people do with it.
 
-If it goes nowhere, that's fine. If it turns into a samll collection of genuinely useful folder systems, that's already a win for me.
+If it goes nowhere, that's fine. If it turns into a small collection of genuinely useful folder systems, that's already a win for me.
 
 I'll leave the link here in case you're curious:
 https://folders-sh.vercel.app/
