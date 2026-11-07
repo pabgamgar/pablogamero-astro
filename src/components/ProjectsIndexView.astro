@@ -1,0 +1,71 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import FeaturedProjectTile from "@/components/FeaturedProjectTile.astro";
+import ProjectTile from "@/components/ProjectTile.astro";
+import { getCollection } from "astro:content";
+
+interface Props {
+    lang: "en" | "es";
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+const projects = await getCollection(es ? "proyectos" : "projects");
+const featured = projects.filter((p) => p.data.featured && p.data.active);
+const independent = projects.filter((p) => p.data.active && !p.data.featured);
+const past = projects.filter((p) => !p.data.active && !p.data.featured);
+
+const t = es
+    ? {
+          crumb: "proyectos",
+          alt: "/projects",
+          title: "Cosas que he construido, estoy construyendo o he discontinuado",
+          independent: "Proyectos independientes",
+          past: "Negocios pasados / proyectos discontinuados",
+      }
+    : {
+          crumb: "projects",
+          alt: "/es/proyectos",
+          title: "Things I've built, am building, or discontinued",
+          independent: "Independent projects",
+          past: "Past businesses / discontinued projects",
+      };
+---
+
+<div id="content" class="flex flex-col gap-12 w-full max-w-5xl px-4 sm:px-6 md:px-8">
+    <Breadcrumb lang={lang} items={[{ label: t.crumb }]} altHref={t.alt} />
+    <div class="flex flex-col gap-6">
+        <h1 class="rise">{t.title}</h1>
+        {
+            featured.map((project) => (
+                <div class="rise" style="--i: 1">
+                    <FeaturedProjectTile project={project} lang={lang} />
+                </div>
+            ))
+        }
+    </div>
+    {
+        independent.length > 0 && (
+            <section class="flex flex-col gap-6">
+                <h2>{t.independent}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-x-8 gap-y-12">
+                    {independent.map((project) => (
+                        <ProjectTile project={project} lang={lang} />
+                    ))}
+                </div>
+            </section>
+        )
+    }
+    {
+        past.length > 0 && (
+            <section class="flex flex-col gap-6">
+                <h2>{t.past}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-x-8 gap-y-12">
+                    {past.map((project) => (
+                        <ProjectTile project={project} lang={lang} />
+                    ))}
+                </div>
+            </section>
+        )
+    }
+</div>

@@ -1,7 +1,6 @@
 import { defineConfig } from "astro/config";
 import tailwind from "@astrojs/tailwind";
 import sitemap from "@astrojs/sitemap";
-import react from "@astrojs/react";
 import robotsTxt from "astro-robots-txt";
 
 // https://astro.build/config
@@ -14,8 +13,8 @@ export default defineConfig({
     sitemap({
       filter: (page) => !page.endsWith("/brand"),
     }),
-    react(),
     robotsTxt({
+      // Google also accepts RSS feeds as sitemaps.
       sitemap: [
         "https://pablogamero.com/sitemap-index.xml",
         "https://pablogamero.com/rss.xml",

@@ -1,0 +1,335 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import StatusTag from "@/components/StatusTag.astro";
+import status from "@/content/status.json";
+import { getCollection } from "astro:content";
+import { getProjectIcon } from "@/lib/projectMedia";
+import { projectHref } from "@/lib/posts";
+
+interface Props {
+    lang: "en" | "es";
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+
+type HistoryEntry = string | { text: string; date?: string };
+
+// Translate the known status labels; fall back to the raw value.
+const STATUS_ES: Record<string, string> = {
+    "building Limero": "construyendo Limero",
+    "evaluating app idea": "evaluando una idea de app",
+    "client meeting": "reunión con cliente",
+    "client work": "trabajo con cliente",
+    admin: "administración",
+    writing: "escribiendo",
+    recharging: "recargando",
+    shipping: "lanzando",
+    debugging: "depurando",
+    planning: "planificando",
+    researching: "investigando",
+    learning: "aprendiendo",
+    experimenting: "experimentando",
+};
+
+const formatDate = (value: string) =>
+    new Date(value).toLocaleDateString(es ? "es-ES" : "en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+        timeZone: "UTC",
+    });
+
+const history = ((status.history ?? []) as HistoryEntry[]).map((entry) => {
+    const { text, date } =
+        typeof entry === "string" ? { text: entry, date: undefined } : entry;
+    return {
+        text: es ? (STATUS_ES[text] ?? text) : text,
+        date: date ? formatDate(date) : undefined,
+    };
+});
+
+const projects = await getCollection(es ? "proyectos" : "projects");
+const byStage = (stage: string) =>
+    projects.filter((p) => p.data.active && p.data.stage === stage);
+
+const t = es
+    ? {
+          title: "Ahora",
+          crumb: "ahora",
+          alt: "/now",
+          updated: "Actualizado el",
+          // Escrito a mano. Edita esta línea cuando cambie el foco.
+          focus: "Repartiendo el foco entre Limero y mis propios proyectos: ayudando a negocios pequeños a arreglar procesos rotos con auditorías, software, automatizaciones e integraciones, mientras sigo construyendo y manteniendo las herramientas que uso yo.",
+          groups: ["Trabajando en", "Construyendo ahora", "Manteniendo vivo"],
+          before: "Antes de esto",
+          note: "Esta página cambia cuando cambia mi foco — no en una agenda. Si se ve igual durante un tiempo, es honestidad, no dejadez.",
+      }
+    : {
+          title: "Now",
+          crumb: "now",
+          alt: "/es/ahora",
+          updated: "Last updated",
+          // Hand-written. Edit this line when the focus shifts.
+          focus: "Splitting my time between Limero and my own products: helping small businesses fix broken workflows with audits, software, automations, and integrations, while still building and maintaining the tools I use myself.",
+          groups: ["Working on", "Building now", "Keeping alive"],
+          before: "Before this",
+          note: "This page changes when my focus changes — not on a schedule. If it looks the same for a while, that's honest, not stale.",
+      };
+
+const groups = [
+    { label: t.groups[0], items: byStage("active") },
+    { label: t.groups[1], items: byStage("building") },
+    { label: t.groups[2], items: byStage("maintaining") },
+]
+    .filter((g) => g.items.length > 0)
+    .map((g) => ({
+        ...g,
+        items: g.items.map((p) => ({
+            href: projectHref(lang, p.id),
+            name: p.data.name,
+            title: p.data.title,
+            icon: getProjectIcon(p.id),
+        })),
+    }));
+---
+
+<div
+    id="content"
+    class="now w-full max-w-3xl px-4 sm:px-6 md:px-8 flex flex-col gap-12"
+>
+    <Breadcrumb lang={lang} items={[{ label: t.crumb }]} altHref={t.alt} />
+
+    <header class="flex flex-col gap-5 items-start">
+        <h1 class="flex items-center gap-3 rise">
+            {t.title}
+            <img
+                src="/images/programmingPablo.webp"
+                alt=""
+                width="421"
+                height="421"
+                class="size-12 no-drag"
+            />
+        </h1>
+        <div class="w-full rise" style="--i: 1">
+            <StatusTag lang={lang} fallback={status.current[lang]} align="start" />
+        </div>
+        <p class="focus rise" style="--i: 2">{t.focus}</p>
+        <span class="stamp rise" style="--i: 3">
+            {t.updated}
+            {formatDate(status.updated)}
+        </span>
+    </header>
+
+    <div class="cols">
+        {
+            groups.map((group, gi) => (
+                <section class="block reveal" aria-labelledby={`now-g${gi}`}>
+                    <h2 id={`now-g${gi}`} class="eyebrow">
+                        {group.label}
+                    </h2>
+                    <ul class="proj">
+                        {group.items.map((p) => (
+                            <li>
+                                <a href={p.href}>
+                                    {p.icon ? (
+                                        <img
+                                            src={p.icon}
+                                            alt=""
+                                            width="128"
+                                            height="128"
+                                            class="icon"
+                                            loading="lazy"
+                                        />
+                                    ) : (
+                                        <span class="icon icon-fallback" aria-hidden="true">
+                                            {p.name.charAt(0)}
+                                        </span>
+                                    )}
+                                    <span class="text">
+                                        <span class="name">{p.name}</span>
+                                        <span class="tag">{p.title}</span>
+                                    </span>
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))
+        }
+    </div>
+
+    {
+        history.length > 0 && (
+            <section class="block reveal" aria-labelledby="now-before">
+                <h2 id="now-before" class="eyebrow">
+                    {t.before}
+                </h2>
+                <ol class="history">
+                    {history.map((h) => (
+                        <li>
+                            <span class="dot" aria-hidden="true" />
+                            <span class="entry">
+                                {h.date && <span class="when">{h.date}</span>}
+                                <span>{h.text}</span>
+                            </span>
+                        </li>
+                    ))}
+                </ol>
+            </section>
+        )
+    }
+
+    <p class="note">{t.note}</p>
+</div>
+
+<style>
+    .now {
+        text-align: left;
+        line-height: 1.65;
+    }
+
+    .focus {
+        font-family: var(--font-display);
+        font-size: 1.3rem;
+        line-height: 1.45;
+        color: #eef2f1;
+        max-width: 58ch;
+    }
+    .stamp {
+        font-family: var(--font-mono);
+        font-size: 0.78rem;
+        color: var(--faint);
+    }
+
+    .cols {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+        gap: 2rem;
+    }
+
+    .block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+    .eyebrow {
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .proj {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+    }
+    .proj a {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        text-decoration: none;
+        border-left: 2px solid var(--teal-deep);
+        padding-left: 0.9rem;
+        transition: border-color var(--dur-micro) var(--ease);
+    }
+    .proj a:hover,
+    .proj a:focus-visible {
+        border-color: var(--teal);
+    }
+    .proj .icon {
+        width: 2rem;
+        height: 2rem;
+        flex-shrink: 0;
+        border-radius: 8px;
+        transition: transform var(--dur-standard) var(--ease);
+    }
+    .proj a:hover .icon {
+        transform: rotate(-6deg);
+    }
+    .proj .icon-fallback {
+        display: grid;
+        place-items: center;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        font-family: var(--font-display);
+        color: var(--teal);
+    }
+    .proj .text {
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+    }
+    .proj .name {
+        font-weight: 600;
+        color: var(--text);
+    }
+    .proj .tag {
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    .history {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        position: relative;
+        padding-left: 0.1rem;
+    }
+    /* thin rail connecting the dots */
+    .history::before {
+        content: "";
+        position: absolute;
+        left: calc(0.1rem + 2.5px);
+        top: 0.7rem;
+        bottom: 0.7rem;
+        width: 1px;
+        background: var(--border);
+    }
+    .history li {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.75rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+    }
+    .history .dot {
+        position: relative;
+        width: 6px;
+        height: 6px;
+        margin-top: 0.6rem;
+        border-radius: 9999px;
+        background: var(--faint);
+        flex-shrink: 0;
+    }
+    .history .entry {
+        display: flex;
+        flex-direction: column;
+    }
+    .history .when {
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        color: var(--faint);
+    }
+
+    .note {
+        font-size: 0.9rem;
+        color: var(--faint);
+        max-width: 56ch;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .proj .icon {
+            transition: none;
+        }
+        .proj a:hover .icon {
+            transform: none;
+        }
+    }
+</style>

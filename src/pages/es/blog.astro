@@ -1,61 +1,15 @@
 ---
 import MainLayout from "@/layouts/MainLayout.astro";
-import ArticleTile from "@/components/PostTile.astro";
-import BackButton from "@/components/BackButton.astro";
-import { getCollection } from "astro:content";
-
-const blogPosts = await getCollection("blog_es", ({ data }) => !data.draft);
-const projectEntries = await getCollection("proyectos");
-const projectLookup = new Map(
-    projectEntries.map((project) => [project.id, project.data.name]),
-);
-const projectMetaForPost = (post: any) => {
-    const slugs = [post.data.project, ...(post.data.projects ?? [])].filter(
-        Boolean,
-    );
-    const uniqueSlugs = [...new Set(slugs)];
-    return uniqueSlugs.map((slug) => ({
-        slug,
-        name: projectLookup.get(slug) ?? slug,
-    }));
-};
-const sortedPosts = blogPosts.sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+import BlogIndexView from "@/components/BlogIndexView.astro";
 ---
 
 <MainLayout
     title="Blog • Pablo Gamero"
     desc="Reflexiones sobre construir Limero, lanzar productos y lecciones aprendidas en el camino."
-    kw="blog, writing, lessons learned, building in public, Pablo Gamero"
+    kw="blog, escritos, lecciones aprendidas, building in public, Pablo Gamero"
     canon="https://pablogamero.com/es/blog"
     alt="https://pablogamero.com/blog"
     lang="es"
 >
-    <div
-        id="content"
-        class="max-w-5xl w-full flex flex-col gap-8 px-4 sm:px-6 md:px-8 items-start"
-    >
-        <BackButton link="/es" text="Volver a inicio" />
-        <div class="flex flex-col gap-2">
-            <h1>Blog</h1>
-            <p class="text-pretty">
-                Documentando el viaje de construir Limero, lanzar productos y
-                aprender en público.
-            </p>
-        </div>
-        <div class="flex flex-col gap-2 w-full">
-            {
-                sortedPosts.map((post) => {
-                    return (
-                        <ArticleTile
-                            post={post}
-                            lang="es"
-                            projectMeta={projectMetaForPost(post)}
-                        />
-                    );
-                })
-            }
-        </div>
-    </div>
+    <BlogIndexView lang="es" />
 </MainLayout>

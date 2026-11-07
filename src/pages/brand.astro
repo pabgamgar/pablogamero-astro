@@ -1,6 +1,6 @@
 ---
 import MainLayout from "@/layouts/MainLayout.astro";
-import BackButton from "@/components/BackButton.astro";
+import Breadcrumb from "@/components/Breadcrumb.astro";
 ---
 
 <MainLayout
@@ -11,7 +11,7 @@ import BackButton from "@/components/BackButton.astro";
     robots="noindex, nofollow"
 >
     <div id="content" class="brand w-full max-w-5xl px-4 sm:px-6 md:px-8">
-        <BackButton />
+        <Breadcrumb lang="en" items={[{ label: "brand" }]} />
 
         <!-- MASTHEAD -->
         <header class="masthead">

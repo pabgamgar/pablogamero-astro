@@ -1,0 +1,117 @@
+---
+interface Crumb {
+    label: string;
+    href?: string;
+}
+
+interface Props {
+    lang: "en" | "es";
+    /** Trail after the root; the last item is the current page. */
+    items: Crumb[];
+    /** Same page in the other language, when it exists. */
+    altHref?: string;
+}
+
+const { lang, items, altHref } = Astro.props;
+const root: Crumb = { label: "pablogamero", href: lang === "es" ? "/es" : "/" };
+const trail = [root, ...items];
+const otherLang = lang === "es" ? "en" : "es";
+const altPath = altHref ? new URL(altHref, "https://pablogamero.com").pathname : undefined;
+---
+
+<div class="crumbs-row">
+    <nav aria-label={lang === "es" ? "Ruta de navegación" : "Breadcrumb"}>
+        <ol class="crumbs">
+            {
+                trail.map((crumb, i) => {
+                    const isLast = i === trail.length - 1;
+                    return (
+                        <li>
+                            {isLast || !crumb.href ? (
+                                <span aria-current={isLast ? "page" : undefined} class="current">
+                                    {crumb.label}
+                                </span>
+                            ) : (
+                                <a href={crumb.href}>{crumb.label}</a>
+                            )}
+                        </li>
+                    );
+                })
+            }
+        </ol>
+    </nav>
+    {
+        altPath && (
+            <a
+                href={altPath}
+                hreflang={otherLang}
+                lang={otherLang}
+                class="lang"
+                aria-label={otherLang === "es" ? "Leer en español" : "Read in English"}
+            >
+                {otherLang.toUpperCase()}
+            </a>
+        )
+    }
+</div>
+
+<style>
+    .crumbs-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        width: 100%;
+        font-size: 0.875rem;
+    }
+    .crumbs {
+        list-style: none;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        min-width: 0;
+        color: var(--muted);
+    }
+    .crumbs li {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+    }
+    .crumbs li + li::before {
+        content: "/";
+        color: var(--faint);
+        padding-inline: 0.5rem;
+    }
+    .crumbs a {
+        color: var(--muted);
+        text-decoration: none;
+        transition: color var(--dur-micro) var(--ease);
+    }
+    .crumbs a:hover {
+        color: var(--text);
+    }
+    .current {
+        color: #dfe6e4;
+        max-width: 28ch;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .lang {
+        flex-shrink: 0;
+        padding: 0.25rem 0.6rem;
+        border-radius: 9999px;
+        border: 1px solid var(--border);
+        font-size: 0.75rem;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        text-decoration: none;
+        transition:
+            color var(--dur-micro) var(--ease),
+            border-color var(--dur-micro) var(--ease);
+    }
+    .lang:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+    }
+</style>

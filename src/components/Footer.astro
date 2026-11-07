@@ -9,7 +9,16 @@ const linkedinUsername = "pabgamgar";
 const instagramUsername = "pabgamgar";
 const twitterUsername = "pabgamgar";
 
+interface Props {
+    lang: "en" | "es";
+}
+
 const { lang } = Astro.props;
+const es = lang === "es";
+const profile = es ? "Perfil de" : "Profile";
+const label = (network: string) =>
+    es ? `${profile} ${network}` : `${network} ${profile}`;
+const year = new Date().getFullYear();
 ---
 
 <footer
@@ -21,7 +30,7 @@ const { lang } = Astro.props;
             rel="noopener noreferrer"
             href={`https://github.com/${githubUsername}`}
             class="social-icon"
-            aria-label="GitHub Profile"
+            aria-label={label("GitHub")}
         >
             <GithubIcon size="24" />
         </a>
@@ -30,7 +39,7 @@ const { lang } = Astro.props;
             rel="noopener noreferrer"
             href={`https://linkedin.com/in/${linkedinUsername}`}
             class="social-icon"
-            aria-label="LinkedIn Profile"
+            aria-label={label("LinkedIn")}
         >
             <LinkedInIcon size="24" />
         </a>
@@ -39,7 +48,7 @@ const { lang } = Astro.props;
             rel="noopener noreferrer"
             href={`https://instagram.com/${instagramUsername}`}
             class="social-icon"
-            aria-label="Instagram Profile"
+            aria-label={label("Instagram")}
         >
             <InstaIcon size="24" />
         </a>
@@ -48,18 +57,16 @@ const { lang } = Astro.props;
             rel="noopener noreferrer"
             href={`https://x.com/${twitterUsername}`}
             class="social-icon"
-            aria-label="X Profile"
+            aria-label={label("X")}
         >
             <XIcon size="24" />
         </a>
     </div>
-    <span class="text-xs text-neutral-400"
-        >Copyright © 2026 pablogamero.com. {
-            lang === "es"
-                ? "Todos los derechos reservados."
-                : "All rights reserved."
-        }</span
-    >
+    <p class="flex gap-2 text-xs text-neutral-400">
+        <span>© {year} Pablo Gamero</span>
+        <span aria-hidden="true">·</span>
+        <a href={es ? "/es/rss.xml" : "/rss.xml"} class="hover:text-white transition-colors">RSS</a>
+    </p>
 </footer>
 
 <style>
@@ -75,7 +82,7 @@ const { lang } = Astro.props;
         padding: 10px;
         border-radius: 8px;
         color: var(--content-foreground);
-        transition: scale 250ms ease-in;
+        transition: scale var(--dur-standard) var(--ease);
         display: flex;
         align-items: center;
         justify-content: center;

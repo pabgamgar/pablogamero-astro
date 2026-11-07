@@ -1,9 +1,9 @@
 ---
 import type { CollectionEntry } from "astro:content";
-import fs from "node:fs";
-import path from "node:path";
-import StageBadge from "@/components/StageBadge.astro";
 import { Image } from "astro:assets";
+import StageBadge from "@/components/StageBadge.astro";
+import { projectHref } from "@/lib/posts";
+import { getProjectIcon, getProjectShot } from "@/lib/projectMedia";
 
 interface Props {
     project: CollectionEntry<"projects" | "proyectos">;
@@ -13,37 +13,77 @@ interface Props {
 const { project, lang } = Astro.props;
 const { id: slug, data } = project;
 const { name, description, stage } = data;
-
-const imageBase = `${slug}-show`;
-const defaultImage = `${imageBase}.webp`;
-const langVariant = `${imageBase}-${lang}.webp`;
-const publicImagesDir = path.resolve(process.cwd(), "public", "images");
-const langVariantPath = path.join(publicImagesDir, langVariant);
-const imageSrc = fs.existsSync(langVariantPath)
-    ? `/images/${langVariant}`
-    : `/images/${defaultImage}`;
+const shot = getProjectShot(slug, lang);
+const icon = getProjectIcon(slug);
 ---
 
 <a
-    href={lang === "en" ? `/projects/${slug}` : `/es/proyectos/${slug}`}
-    class="flex flex-col col-span-1 gap-3 text-white group projecttile"
+    href={projectHref(lang, slug)}
+    class="tile reveal flex flex-col col-span-1 gap-3 text-white group"
 >
-    <div class="w-full h-auto aspect-video rounded-xl overflow-hidden bg-black">
-        <Image
-            src={imageSrc}
-            alt=""
-            class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500 motion-reduce:transition-none motion-reduce:group-hover:scale-100 object-top"
-            transition:name={`img-${slug}`}
-            width={1280}
-            height={720}
-            loading="lazy"
-        />
+    <div class="w-full aspect-video rounded-xl overflow-hidden bg-black/40 border border-[var(--border)]">
+        {
+            shot && (
+                <Image
+                    src={shot}
+                    alt=""
+                    widths={[480, 720, 960]}
+                    sizes="(min-width: 1024px) 300px, (min-width: 640px) 45vw, 100vw"
+                    class="shot w-full h-full object-cover object-top"
+                    transition:name={`img-${slug}`}
+                    loading="lazy"
+                />
+            )
+        }
     </div>
 
     <div class="flex flex-col gap-2">
         <h3 class="flex gap-2 items-center">
-            {name}<StageBadge stage={stage} lang={lang} />
+            {
+                icon && (
+                    <img
+                        src={icon}
+                        alt=""
+                        width="128"
+                        height="128"
+                        class="icon size-6 rounded-md"
+                        loading="lazy"
+                    />
+                )
+            }
+            <span transition:name={`name-${slug}`}>{name}</span>
+            <StageBadge stage={stage} lang={lang} />
         </h3>
-        <p class="text-pretty">{description}</p>
+        <p class="text-pretty text-white/80">{description}</p>
     </div>
 </a>
+
+<style>
+    .tile {
+        text-decoration: none;
+    }
+    .shot {
+        transition: transform var(--dur-reveal) var(--ease);
+    }
+    .tile:hover .shot,
+    .tile:focus-visible .shot {
+        transform: scale(1.04);
+    }
+    .icon {
+        transition: transform var(--dur-standard) var(--ease);
+    }
+    .tile:hover .icon {
+        transform: rotate(-6deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .shot,
+        .icon {
+            transition: none;
+        }
+        .tile:hover .shot,
+        .tile:focus-visible .shot,
+        .tile:hover .icon {
+            transform: none;
+        }
+    }
+</style>

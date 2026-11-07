@@ -1,80 +1,98 @@
 ---
 import MainLayout from "./MainLayout.astro";
-import BackButton from "@/components/BackButton.astro";
-import { getCollection, render, type CollectionEntry } from "astro:content";
-import fs from "node:fs";
-import path from "node:path";
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import { getCollection, getEntry, render } from "astro:content";
+import { getImage } from "astro:assets";
+import { getProjectIcon, getProjectShot } from "@/lib/projectMedia";
+import {
+    formatPostDate,
+    getProjectNames,
+    getSortedPosts,
+    postCollection,
+    postHref,
+    postProjectSlugs,
+    postProjects,
+    projectCollection,
+    projectHref,
+    type Lang,
+    type Post,
+} from "@/lib/posts";
+
 export interface Props {
-    post: CollectionEntry<"blog" | "blog_es">;
-    lang: "en" | "es";
+    post: Post;
+    lang: Lang;
 }
 
 const { post, lang } = Astro.props;
+const es = lang === "es";
 const { title, description, date, tags } = post.data;
 const { Content } = await render(post);
+
+const otherLang: Lang = es ? "en" : "es";
 const translatedPosts = await getCollection(
-    lang === "es" ? "blog" : "blog_es",
+    postCollection(otherLang),
     ({ data }) => !data.draft,
 );
 const translatedPost = translatedPosts.find(
     ({ data }) => data.translationKey === post.data.translationKey,
 );
-const projectEntries = await getCollection(
-    lang === "es" ? "proyectos" : "projects",
-);
-const projectLookup = new Map(
-    projectEntries.map((project) => [project.id, project.data.name]),
-);
-const projectSlugs = [post.data.project, ...(post.data.projects ?? [])].filter(
-    Boolean,
-);
-const projectMeta = [...new Set(projectSlugs)].map((slug) => ({
-    slug,
-    name: projectLookup.get(slug!) ?? slug,
-}));
-const projectLabel = projectMeta.map((project) => project.name).join(", ");
-const primaryProject = post.data.project ?? post.data.projects?.[0];
-const socialProject = primaryProject === "folderssh" ? "folders.sh" : primaryProject;
-const socialImageBase = socialProject ? `${socialProject}-show` : undefined;
-const socialImageVariant = socialImageBase
-    ? `${socialImageBase}-${lang}.webp`
-    : undefined;
-const socialImageVariantPath = socialImageVariant
-    ? path.resolve(process.cwd(), "public", "images", socialImageVariant)
-    : undefined;
-const socialImage = socialImageBase
-    ? `/images/${
-          socialImageVariantPath && fs.existsSync(socialImageVariantPath)
-              ? socialImageVariant
-              : `${socialImageBase}.webp`
-      }`
-    : undefined;
 const translatedUrl = translatedPost
-    ? `https://pablogamero.com${lang === "es" ? "" : "/es"}/blog/${translatedPost.id}`
+    ? `https://pablogamero.com${postHref(otherLang, translatedPost.id)}`
     : undefined;
+
+const names = await getProjectNames(lang);
+const projectMeta = postProjects(post, names);
+const projectLabel = projectMeta.map((project) => project.name).join(", ");
+const primarySlug = postProjectSlugs(post)[0];
+const primaryProject = primarySlug
+    ? await getEntry(projectCollection(lang), primarySlug)
+    : undefined;
+
+const projectIcon = primaryProject ? getProjectIcon(primaryProject.id) : undefined;
+const shot = primarySlug ? getProjectShot(primarySlug, lang) : undefined;
+const socialImage = shot
+    ? (await getImage({ src: shot, width: 1200, format: "webp" })).src
+    : undefined;
+
+// "Keep reading": prefer another post about the same project, else the newest other post.
+const allPosts = await getSortedPosts(lang);
+const others = allPosts.filter((p) => p.id !== post.id);
+const nextPost =
+    others.find((p) => primarySlug && postProjectSlugs(p).includes(primarySlug)) ??
+    others[0];
 
 // Average reading speed: 200 words per minute
-function calculateReadingTime(content: string): number {
-    const words = content.trim().split(/\s+/).length;
-    const minutes = Math.ceil(words / 200);
-    return minutes;
-}
+const readingTime = Math.max(
+    1,
+    Math.ceil((post.body ?? "").trim().split(/\s+/).length / 200),
+);
+const formattedDate = formatPostDate(date, lang);
 
-const readingTime = calculateReadingTime(post.body ?? "");
-
-// Format date
-const formattedDate =
-    lang === "es"
-        ? date.toLocaleDateString("es-ES", {
-              day: "2-digit",
-              month: "2-digit",
-              year: "2-digit",
-          })
-        : date.toLocaleDateString("en-US", {
-              year: "numeric",
-              month: "long",
-              day: "numeric",
-          });
+const t = es
+    ? {
+          crumb: "blog",
+          crumbHref: "/es/blog",
+          read: "min de lectura",
+          project: "El proyecto",
+          keep: "Sigue leyendo",
+          by: "Escrito por",
+          bio: "Construyo software que elimina el trabajo tedioso y dirijo Limero.",
+          about: "/es/sobre-mi",
+          rss: "/es/rss.xml",
+          rssLabel: "Suscríbete por RSS",
+      }
+    : {
+          crumb: "writing",
+          crumbHref: "/blog",
+          read: "min read",
+          project: "The project",
+          keep: "Keep reading",
+          by: "Written by",
+          bio: "I build software that removes busywork and run Limero.",
+          about: "/about",
+          rss: "/rss.xml",
+          rssLabel: "Subscribe via RSS",
+      };
 ---
 
 <MainLayout
@@ -82,7 +100,7 @@ const formattedDate =
     desc={description}
     kw={tags?.join(", ") || ""}
     lang={lang}
-    canon={`https://pablogamero.com${lang === "es" ? "/es" : ""}/blog/${post.id}`}
+    canon={`https://pablogamero.com${postHref(lang, post.id)}`}
     alt={translatedUrl}
     socialImage={socialImage}
     ogType="article"
@@ -91,13 +109,15 @@ const formattedDate =
     <article
         class="flex w-full max-w-3xl flex-col items-start gap-8 px-4 pb-16 pt-6 sm:px-6 md:px-8"
     >
-        <BackButton
-            link={lang === "es" ? "/es/blog" : "/blog"}
-            text={lang === "es" ? "Volver a blog" : "Back to blog"}
+        <div class="progress" aria-hidden="true"></div>
+        <Breadcrumb
+            lang={lang}
+            items={[{ label: t.crumb, href: t.crumbHref }, { label: title }]}
+            altHref={translatedUrl}
         />
         <header class="flex w-full flex-col gap-3">
             <h1
-                class="text-3xl font-semibold leading-tight sm:text-4xl"
+                class="text-3xl leading-tight sm:text-4xl"
                 transition:name={`title-${post.id}`}
             >
                 {title}
@@ -105,7 +125,7 @@ const formattedDate =
             <div
                 class="flex flex-wrap items-center gap-2 text-sm text-white/70"
             >
-                <time datetime={date.toISOString()} transition:name={`postDate`}
+                <time datetime={date.toISOString()} transition:name={`date-${post.id}`}
                     >{formattedDate}</time
                 >
                 {
@@ -121,7 +141,7 @@ const formattedDate =
                 <span class="text-white/30">•</span>
                 <span class="reading-time">
                     {readingTime}
-                    {lang === "es" ? "min de lectura" : "min read"}
+                    {t.read}
                 </span>
                 {
                     tags && tags.length > 0 && (
@@ -143,6 +163,66 @@ const formattedDate =
         <div class="blog-content flex w-full flex-col gap-4 text-white/90">
             <Content />
         </div>
+
+        <footer class="post-end">
+            {
+                primaryProject && (
+                    <a
+                        href={projectHref(lang, primaryProject.id)}
+                        class="end-card"
+                    >
+                        <span class="end-eyebrow">{t.project}</span>
+                        <span class="end-row">
+                            {projectIcon && (
+                                <img
+                                    src={projectIcon}
+                                    alt=""
+                                    width="128"
+                                    height="128"
+                                    class="end-icon"
+                                    loading="lazy"
+                                />
+                            )}
+                            <span class="end-text">
+                                <span class="end-title">
+                                    {primaryProject.data.name}
+                                    <span aria-hidden="true" class="arrow">→</span>
+                                </span>
+                                <span class="end-sub">{primaryProject.data.title}</span>
+                            </span>
+                        </span>
+                    </a>
+                )
+            }
+            {
+                nextPost && (
+                    <a href={postHref(lang, nextPost.id)} class="end-card">
+                        <span class="end-eyebrow">{t.keep}</span>
+                        <span class="end-title">
+                            {nextPost.data.title}
+                            <span aria-hidden="true" class="arrow">→</span>
+                        </span>
+                        <span class="end-sub">{nextPost.data.description}</span>
+                    </a>
+                )
+            }
+            <div class="author">
+                <img
+                    src="/images/professional-me.webp"
+                    alt=""
+                    width="400"
+                    height="400"
+                    class="author-photo"
+                    loading="lazy"
+                />
+                <p>
+                    <span class="text-white/60">{t.by}</span>{" "}
+                    <a href={t.about} class="link-draw author-name">Pablo Gamero</a>.{" "}
+                    {t.bio}{" "}
+                    <a href={t.rss} class="link-draw rss">{t.rssLabel}</a>
+                </p>
+            </div>
+        </footer>
     </article>
 </MainLayout>
 
@@ -219,5 +299,130 @@ const formattedDate =
 
     .post-project-inline {
         opacity: 0.8;
+    }
+
+    /* Reading progress: scroll-driven, no JS. Hidden where unsupported. */
+    .progress {
+        display: none;
+    }
+    @supports (animation-timeline: scroll()) {
+        .progress {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            z-index: 50;
+            background: var(--teal);
+            transform-origin: 0 50%;
+            animation: post-progress linear both;
+            animation-timeline: scroll(root);
+        }
+    }
+    @keyframes post-progress {
+        from {
+            transform: scaleX(0);
+        }
+        to {
+            transform: scaleX(1);
+        }
+    }
+
+    .post-end {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+        gap: 1rem;
+        width: 100%;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid var(--border);
+    }
+    .end-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 1.25rem;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        text-decoration: none;
+        color: var(--text);
+        transition:
+            border-color var(--dur-micro) var(--ease),
+            background-color var(--dur-micro) var(--ease);
+    }
+    .end-card:hover {
+        border-color: var(--border-strong);
+        background: rgba(97, 204, 186, 0.04);
+    }
+    .end-eyebrow {
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+    .end-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    .end-icon {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 10px;
+        flex-shrink: 0;
+    }
+    .end-text {
+        display: flex;
+        flex-direction: column;
+    }
+    .end-title {
+        font-family: var(--font-display);
+        font-size: 1.15rem;
+        line-height: 1.35;
+    }
+    .end-sub {
+        font-size: 0.875rem;
+        color: var(--muted);
+    }
+    .end-card .arrow {
+        display: inline-block;
+        color: var(--teal);
+        transition: transform var(--dur-standard) var(--ease);
+    }
+    .end-card:hover .arrow,
+    .end-card:focus-visible .arrow {
+        transform: translateX(3px);
+    }
+    .author {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: 0.9rem;
+        font-size: 0.9rem;
+        color: rgba(255, 255, 255, 0.85);
+        line-height: 1.6;
+    }
+    .author-photo {
+        width: 3rem;
+        height: 3rem;
+        border-radius: 9999px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+    }
+    .author-name,
+    .author .rss {
+        color: var(--teal);
+        text-decoration: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .end-card,
+        .end-card .arrow {
+            transition: none;
+        }
     }
 </style>

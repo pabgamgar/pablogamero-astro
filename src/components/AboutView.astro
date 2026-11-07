@@ -1,0 +1,276 @@
+---
+import Breadcrumb from "@/components/Breadcrumb.astro";
+import StatusTag from "@/components/StatusTag.astro";
+import status from "@/content/status.json";
+import { inspiration } from "@/content/data";
+
+interface Props {
+    lang: "en" | "es";
+}
+
+const { lang } = Astro.props;
+const es = lang === "es";
+
+const t = es
+    ? {
+          crumb: "sobre mí",
+          alt: "/about",
+          title: "Construir. Aprender. Repetir.",
+          lead: "Soy Pablo Gamero y me encanta crear software que elimina el trabajo tedioso.",
+          now: "/es/ahora",
+          limero: "/es/proyectos/limero",
+          outside: "Fuera de la pantalla",
+          learn: "De quién aprendo",
+      }
+    : {
+          crumb: "about",
+          alt: "/es/sobre-mi",
+          title: "Build. Learn. Repeat.",
+          lead: "I'm Pablo Gamero, I love building software that removes busywork.",
+          now: "/now",
+          limero: "/projects/limero",
+          outside: "Outside the screen",
+          learn: "Who I learn from",
+      };
+---
+
+<div
+    id="content"
+    class="about w-full max-w-3xl px-4 sm:px-6 md:px-8 flex flex-col gap-14"
+>
+    <Breadcrumb lang={lang} items={[{ label: t.crumb }]} altHref={t.alt} />
+
+    <header class="flex flex-col sm:flex-row gap-7 sm:gap-9 items-start w-full">
+        <div class="rise w-full sm:w-auto"><div class="photo">
+            <img
+                src="/images/professional-me.webp"
+                alt="Pablo Gamero"
+                width="400"
+                height="400"
+                class="w-full h-full object-cover"
+                fetchpriority="high"
+            />
+        </div></div>
+        <div class="flex flex-col gap-4 flex-1">
+            <h1 class="rise" style="--i: 1">{t.title}</h1>
+            <p class="lead rise" style="--i: 2">{t.lead}</p>
+            <div class="rise" style="--i: 3">
+                <StatusTag
+                    lang={lang}
+                    fallback={status.current[lang]}
+                    href={t.now}
+                    align="start"
+                />
+            </div>
+        </div>
+    </header>
+
+    <section class="prose reveal">
+        {
+            es ? (
+                <>
+                    <p>
+                        La mayor parte de mi tiempo se va en{" "}
+                        <a href={t.limero} class="link-draw">Limero</a>, un
+                        proyecto a largo plazo donde uso la tecnología para
+                        reducir la fricción en negocios reales, trabajando de
+                        cerca con los problemas mismos, no aplicando soluciones
+                        predefinidas.
+                    </p>
+                    <p>
+                        Además, construyo mis propios productos: apps,
+                        herramientas web y pequeños experimentos que me ayudan a
+                        probar ideas y mejorar mi criterio.
+                    </p>
+                    <p>
+                        Esta web es donde llevo el registro de ese proceso — en
+                        qué trabajo, dónde cambio de dirección y qué aprendo por
+                        el camino. No es un portafolio ni un pitch, solo una
+                        instantánea honesta en el tiempo.
+                    </p>
+                </>
+            ) : (
+                <>
+                    <p>
+                        Most of my time goes into{" "}
+                        <a href={t.limero} class="link-draw">Limero</a>, a
+                        long-term project where I use technology to reduce
+                        friction in real businesses — by working closely with the
+                        problems themselves, not by applying predefined
+                        solutions.
+                    </p>
+                    <p>
+                        Alongside that, I build my own products: apps, web
+                        tools, and small experiments that help me test ideas and
+                        sharpen my judgment.
+                    </p>
+                    <p>
+                        This website is where I keep track of that process —
+                        what I'm working on, what I'm changing direction on, and
+                        what I'm learning along the way. It's not a portfolio or
+                        a pitch, just an honest snapshot over time.
+                    </p>
+                </>
+            )
+        }
+    </section>
+
+    <section class="block reveal" aria-labelledby="outside">
+        <h2 id="outside" class="eyebrow">{t.outside}</h2>
+        <p class="prose">
+            {
+                es
+                    ? "Toco el piano y la guitarra, entreno fitboxing e intento mantener suficiente distancia de las pantallas para pensar con claridad. El tiempo lejos del teclado suele ser donde aparecen las mejores ideas."
+                    : "I play piano and guitar, train fitboxing, and try to keep enough distance from screens to think clearly. The time away from the keyboard is usually where the better ideas show up."
+            }
+        </p>
+    </section>
+
+    <section class="block reveal" aria-labelledby="learn">
+        <h2 id="learn" class="eyebrow">{t.learn}</h2>
+        <ul class="influences">
+            {
+                inspiration.map((person) => (
+                    <li class="reveal">
+                        <a
+                            href={person.href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="name"
+                        >
+                            {person.name}
+                            <span aria-hidden="true" class="ext">↗</span>
+                        </a>
+                        <span class="desc">{person.desc[lang]}</span>
+                        {person.takeaway && (
+                            <span class="takeaway">{person.takeaway[lang]}</span>
+                        )}
+                    </li>
+                ))
+            }
+        </ul>
+    </section>
+</div>
+
+<style>
+    .about {
+        text-align: left;
+        line-height: 1.65;
+    }
+
+    .photo {
+        width: 100%;
+        max-width: 220px;
+        aspect-ratio: 1;
+        border-radius: 16px;
+        overflow: hidden;
+        flex-shrink: 0;
+        border: 1px solid var(--border);
+        transition: transform var(--dur-standard) var(--ease);
+    }
+    .photo:hover {
+        transform: rotate(-1.5deg) scale(1.02);
+    }
+    @media (min-width: 640px) {
+        .photo {
+            width: 200px;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .photo {
+            transition: none;
+        }
+        .photo:hover {
+            transform: none;
+        }
+    }
+
+    .lead {
+        font-family: var(--font-display);
+        font-size: 1.35rem;
+        line-height: 1.4;
+        color: var(--text);
+    }
+
+    .prose {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-width: 62ch;
+        color: #dfe6e4;
+    }
+    .prose a {
+        color: var(--teal);
+        text-decoration: none;
+        font-family: var(--font-display);
+        font-style: italic;
+    }
+    .prose a:hover {
+        color: #7bd8c8;
+    }
+
+    .block {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+    }
+    .eyebrow {
+        font-family: var(--font-body);
+        font-size: 0.72rem;
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
+
+    .influences {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        max-width: 62ch;
+    }
+    .influences li {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        border-left: 2px solid var(--teal-deep);
+        padding-left: 0.9rem;
+        transition: border-color var(--dur-micro) var(--ease);
+    }
+    .influences li:hover,
+    .influences li:focus-within {
+        border-color: var(--teal);
+    }
+    .influences .name {
+        align-self: flex-start;
+        font-weight: 600;
+        color: var(--text);
+        text-decoration: none;
+    }
+    .influences .ext {
+        display: inline-block;
+        margin-left: 0.25rem;
+        color: var(--faint);
+        font-size: 0.8em;
+        transition:
+            transform var(--dur-standard) var(--ease),
+            color var(--dur-micro) var(--ease);
+    }
+    .influences .name:hover .ext,
+    .influences .name:focus-visible .ext {
+        color: var(--teal);
+        transform: translate(2px, -2px);
+    }
+    .influences .desc {
+        font-size: 0.9rem;
+        color: var(--muted);
+    }
+    .influences .takeaway {
+        font-family: var(--font-display);
+        font-style: italic;
+        font-size: 0.95rem;
+        color: #dfe6e4;
+    }
+</style>

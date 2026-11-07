@@ -19,28 +19,28 @@ import status from "@/content/status.json";
         id="content"
         class="flex w-full flex-col gap-12 items-center flex-1 justify-center px-2 pb-8 max-w-xl text-center"
     >
-        <div class="flex flex-col gap-3 items-center">
+        <div class="flex flex-col gap-3 items-center rise">
             <h1 class="text-center flex flex-col">
                 <span class="font-normal text-2xl">Hola, soy </span>
                 <span class="text-3xl">Pablo Gamero</span>
             </h1>
             <StatusTag lang="es" fallback={status.current.es} href="/es/ahora" />
         </div>
-        <div class="flex flex-col items-center gap-3 group/projects">
+        <div class="flex flex-col items-center gap-3 group/projects rise" style="--i: 1">
             <p class="text-2xl">
                 Desarrollo productos para problemas específicos
             </p>
             <ProductIcons lang="es" />
         </div>
-        <p class="text-2xl text-balance group/limero">
+        <p class="text-2xl text-balance group/limero rise" style="--i: 2">
             También dirijo <a
                 href="https://limero.co"
-                class="font-medium group-hover/limero:text-[var(--teal)] transition-colors duration-500 italic"
+                class="limero font-medium group-hover/limero:text-[var(--teal)] transition-colors duration-500 italic"
                 >Limero</a
             >, donde trabajo con pequeñas empresas en problemas operativos
             reales.
         </p>
-        <nav class="flex gap-6 pt-4 text-sm text-white/60">
+        <nav class="flex gap-6 pt-4 text-sm text-white/60 rise" style="--i: 3">
             <a href="/es/proyectos" class="hover:text-white/90 transition">
                 Proyectos
             </a>
@@ -51,3 +51,10 @@ import status from "@/content/status.json";
         </nav>
     </div>
 </MainLayout>
+
+<style>
+    /* Satoshi has no italic; use Fraunces' real italic instead of a faux slant. */
+    .limero {
+        font-family: var(--font-display);
+    }
+</style>
