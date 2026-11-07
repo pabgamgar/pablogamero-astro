@@ -33,16 +33,6 @@ const englishUrl = lang === "en" ? canon : alt;
 const spanishUrl = lang === "es" ? canon : alt;
 ---
 
-<script>
-    const favicon = document.getElementById("favicon") as HTMLLinkElement;
-
-    document.addEventListener("visibilitychange", () => {
-        const hidden = document.hidden;
-
-        favicon.setAttribute("href", `/favicon${hidden ? "-hidden" : ""}.ico`);
-    });
-</script>
-
 <html lang={lang}>
     <head>
         <!-- COMMON TAGS -->
@@ -54,7 +44,7 @@ const spanishUrl = lang === "es" ? canon : alt;
         <link
             id="favicon"
             rel="icon"
-            type="image/svg+xml"
+            type="image/x-icon"
             href="/favicon.ico"
         />
         <meta name="generator" content={Astro.generator} />
@@ -85,6 +75,12 @@ const spanishUrl = lang === "es" ? canon : alt;
         <meta property="og:type" content={ogType} />
 
         {canon && <link rel="canonical" href={canon} />}
+        <link
+            rel="alternate"
+            type="application/rss+xml"
+            title={lang === "es" ? "Pablo Gamero • Blog" : "Pablo Gamero • Writing"}
+            href={lang === "es" ? "/es/rss.xml" : "/rss.xml"}
+        />
         {
             englishUrl && spanishUrl && (
                 <>
@@ -125,6 +121,16 @@ const spanishUrl = lang === "es" ? canon : alt;
             <slot />
         </main>
         <Footer lang={lang} />
+        <script>
+            // Swap to the "hidden" favicon while the tab is in the background.
+            document.addEventListener("visibilitychange", () => {
+                const favicon = document.getElementById("favicon");
+                favicon?.setAttribute(
+                    "href",
+                    `/favicon${document.hidden ? "-hidden" : ""}.ico`,
+                );
+            });
+        </script>
         <style is:global>
             @font-face {
                 font-family: "Satoshi";
@@ -150,7 +156,6 @@ const spanishUrl = lang === "es" ? canon : alt;
             }
 
             * {
-                font-family: var(--font-body);
                 box-sizing: border-box;
                 padding: 0;
                 margin: 0;
@@ -171,44 +176,57 @@ const spanishUrl = lang === "es" ? canon : alt;
                 --coral-soft: #ffa98f;
                 --surface: #0c2624;
                 --border: rgba(97, 204, 186, 0.15);
+                --border-strong: rgba(97, 204, 186, 0.28);
+                --text: #f1f1f1;
                 --muted: #8ca3a0;
                 --faint: #5a716e;
                 --black: #1e1e1e;
                 --white: #f1f1f1;
-                --pastel1: #cfe6cf; /* Pastel Green */
-                --pastel2: #fdeca6; /* Pastel Yellow */
-                --pastel3: #d8cbea; /* Pastel Purple */
-                --pastel4: #ffdab9; /* Pastel Peach */
-                --pastel5: #e3d9ff; /* Pastel Lavender */
-                --pastel6: #b7e4c7; /* Pastel Mint */
-                --pastel7: #ff9e94; /* Pastel Coral */
-                --pastel8: #dbc3e3; /* Pastel Lilac */
                 --content: rgba(0, 0, 0, 0.4);
                 --content-foreground: #e1e1e1;
+                /* motion tokens — see /brand */
+                --ease: cubic-bezier(0.4, 0, 0.2, 1);
+                --dur-micro: 150ms;
+                --dur-standard: 300ms;
+                --dur-reveal: 500ms;
             }
 
             html {
-                overflow: hidden;
+                background-color: #001414;
+                scrollbar-gutter: stable;
             }
 
-            html,
             body {
+                font-family: var(--font-body);
                 display: flex;
                 flex-direction: column;
-                height: 100vh;
-                width: 100vw;
-                background-position: center;
-                background-repeat: no-repeat;
-                background-size: cover;
-                padding-block: 4px;
                 align-items: center;
-                justify-content: start;
-            }
-            body {
-                background-image: url("/images/bg.svg");
-                background-color: #001414;
-                overflow-y: scroll;
+                min-height: 100vh;
+                min-height: 100dvh;
+                padding-block: 4px;
                 overflow-x: hidden;
+            }
+            /* Fixed backdrop so the gradient stays put while the page scrolls. */
+            body::before {
+                content: "";
+                position: fixed;
+                inset: 0;
+                z-index: -1;
+                background: #001414 url("/images/bg.svg") center / cover
+                    no-repeat;
+            }
+
+            button,
+            input,
+            select,
+            textarea {
+                font: inherit;
+            }
+
+            :focus-visible {
+                outline: 2px solid var(--teal);
+                outline-offset: 3px;
+                border-radius: 4px;
             }
 
             main {
@@ -236,14 +254,64 @@ const spanishUrl = lang === "es" ? canon : alt;
                 font-optical-sizing: auto;
                 letter-spacing: -0.01em;
                 text-wrap: balance;
-                font-size: 1.5rem /* 20px */;
+                font-size: 1.5rem /* 24px */;
                 line-height: 1.75rem /* 28px */;
                 font-weight: 500;
             }
             h3 {
-                font-size: 1.1rem /* 20px */;
+                font-size: 1.1rem /* ~18px */;
                 line-height: 1.75rem /* 28px */;
                 font-weight: 500;
+            }
+
+            /* Link underline that draws left-to-right on hover. */
+            .link-draw {
+                background-image: linear-gradient(currentColor, currentColor);
+                background-size: 0% 1px;
+                background-position: 0 100%;
+                background-repeat: no-repeat;
+                transition:
+                    background-size var(--dur-standard) var(--ease),
+                    color var(--dur-micro) var(--ease);
+            }
+            .link-draw:hover,
+            .link-draw:focus-visible {
+                background-size: 100% 1px;
+            }
+
+            /* Gentle entrance, used on page load. */
+            @keyframes rise {
+                from {
+                    opacity: 0;
+                    transform: translateY(8px);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+            .rise {
+                animation: rise var(--dur-reveal) var(--ease) both;
+                animation-delay: calc(var(--i, 0) * 70ms);
+            }
+
+            /* Scroll-driven reveal; browsers without support just show the content. */
+            @supports (animation-timeline: view()) {
+                .reveal {
+                    animation: rise linear both;
+                    animation-timeline: view();
+                    animation-range: entry 0% entry 40%;
+                }
+            }
+
+            @media (prefers-reduced-motion: reduce) {
+                .rise,
+                .reveal {
+                    animation: none;
+                }
+                .link-draw {
+                    transition: none;
+                }
             }
 
             .scrollbar-hide::-webkit-scrollbar {

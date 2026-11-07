@@ -1,6 +1,6 @@
 ---
 name: "Pubmefy"
-title: "Curículums de investigadores ahora más fáciles que nunca"
+title: "CVs automatizados para investigadores"
 description: "Pubmefy agiliza las actualizaciones de CV: simplemente introduce los PMIDs de tus artículos y obtén todos los detalles en segundos."
 links:
   "Website": "https://pubmefy.vercel.app"

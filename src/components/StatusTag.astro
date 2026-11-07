@@ -1,49 +1,65 @@
 ---
+// The live status (admin API) is the source of truth; `fallback` only shows
+// until it loads or if the API is unreachable.
+interface Props {
+    lang?: "en" | "es";
+    endpoint?: string;
+    fallback?: string;
+    href?: string;
+    align?: "center" | "start";
+}
+
 const {
     lang = "en",
     endpoint = "https://admin.pablogamero.com/api/status",
     fallback,
     href,
-} = Astro.props as {
-    lang?: "en" | "es";
-    endpoint?: string;
-    fallback?: string;
-    href?: string;
-};
+    align = "center",
+} = Astro.props;
 const fallbackText =
     fallback ?? (lang === "es" ? "Actualizando..." : "Updating...");
 const Tag = href ? "a" : "p";
 ---
 
-<div class="flex min-h-6 w-full items-center justify-center">
+<div
+    class:list={[
+        "flex min-h-6 w-full items-center",
+        align === "center" ? "justify-center" : "justify-start",
+    ]}
+>
     <Tag
         href={href}
         class:list={[
-            "group/status px-2.5 py-0.5 rounded-full bg-[var(--content)] w-fit flex gap-2 items-center justify-center text-sm text-center self-center sm:self-auto whitespace-nowrap",
+            "group/status max-w-full px-2.5 py-0.5 rounded-full bg-[var(--content)] w-fit flex gap-2 items-center justify-center text-sm text-center",
+            "border border-transparent",
             href &&
-                "border border-transparent hover:border-[var(--border)] transition-colors duration-150",
+                "hover:border-[var(--border)] transition-colors duration-150",
         ]}
         data-status-tag
         data-lang={lang}
         data-endpoint={endpoint}
     >
         <span
-            class="relative inline-flex rounded-full size-2 bg-green-500"
+            class="relative inline-flex shrink-0 rounded-full size-2 bg-gray-400"
             data-status-dot
         >
             <span
-                class="animate-ping motion-reduce:animate-none inline-flex size-full rounded-full bg-green-400 opacity-75"
+                class="hidden animate-ping motion-reduce:animate-none absolute inset-0 rounded-full bg-gray-300 opacity-75"
                 data-status-ping
             >
             </span>
         </span>
-        <span data-status-text aria-live="polite">{fallbackText}</span>
+        <span
+            class="truncate transition-opacity duration-150 motion-reduce:transition-none"
+            data-status-text
+            aria-live="polite">{fallbackText}</span
+        >
         {
             href && (
                 <>
                     <span
                         aria-hidden="true"
-                        class="text-[var(--teal)] transition-transform duration-300 group-hover/status:translate-x-0.5 motion-reduce:transition-none"
+                        class="text-[var(--teal)] transition-transform duration-300 group-hover/status:translate-x-0.5 group-focus-visible/status:translate-x-0.5 motion-reduce:transition-none"
                     >
                         →
                     </span>
@@ -86,8 +102,11 @@ const Tag = href ? "a" : "p";
             recharging: "gray",
         };
 
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)",
+        ).matches;
+
         const setDotColor = (dot, ping, color) => {
-            if (!color || !COLOR_CLASSES[color]) return;
             Object.values(COLOR_CLASSES).forEach(([dotClass, pingClass]) => {
                 dot.classList.remove(dotClass);
                 ping.classList.remove(pingClass);
@@ -97,44 +116,54 @@ const Tag = href ? "a" : "p";
             ping.classList.add(pingClass);
         };
 
+        const swapText = (el, text) => {
+            if (el.textContent === text) return;
+            if (reducedMotion) {
+                el.textContent = text;
+                return;
+            }
+            el.style.opacity = "0";
+            setTimeout(() => {
+                el.textContent = text;
+                el.style.opacity = "1";
+            }, 150);
+        };
+
         tags.forEach((el) => {
             const lang = el.getAttribute("data-lang") || "en";
             const endpoint = el.getAttribute("data-endpoint");
-            if (!endpoint) return;
             const textEl = el.querySelector("[data-status-text]");
             const dotEl = el.querySelector("[data-status-dot]");
             const pingEl = el.querySelector("[data-status-ping]");
+            if (!endpoint || !textEl || !dotEl || !pingEl) return;
 
-            const markOffline = () => {
-                if (dotEl && pingEl) {
-                    setDotColor(dotEl, pingEl, "gray");
-                    pingEl.classList.add("hidden");
-                }
-            };
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
 
-            fetch(endpoint, { headers: { Accept: "application/json" } })
+            fetch(endpoint, {
+                headers: { Accept: "application/json" },
+                signal: controller.signal,
+            })
                 .then((res) => (res.ok ? res.json() : null))
                 .then((data) => {
-                    if (!data) return markOffline();
-                    const statusKey =
-                        typeof data.key === "string" ? data.key : null;
+                    if (!data || typeof data !== "object") return;
                     const current =
                         data.current && typeof data.current === "object"
                             ? data.current[lang] || data.current.en
                             : data.current;
-                    if (typeof current === "string" && current.trim()) {
-                        if (textEl) {
-                            textEl.textContent = current;
-                        }
-                    }
-                    if (dotEl && pingEl) {
-                        const color = statusKey
-                            ? STATUS_COLORS[statusKey]
-                            : null;
-                        if (color) setDotColor(dotEl, pingEl, color);
-                    }
+                    if (typeof current !== "string" || !current.trim()) return;
+
+                    swapText(textEl, current.trim());
+                    const key = typeof data.key === "string" ? data.key : "";
+                    const color = Object.hasOwn(STATUS_COLORS, key)
+                        ? STATUS_COLORS[key]
+                        : "green";
+                    setDotColor(dotEl, pingEl, color);
+                    // Only pulse when the status is genuinely live.
+                    pingEl.classList.toggle("hidden", color === "gray");
                 })
-                .catch(markOffline);
+                .catch(() => {})
+                .finally(() => clearTimeout(timeout));
         });
     })();
 </script>

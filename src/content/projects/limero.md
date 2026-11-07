@@ -1,6 +1,6 @@
 ---
 name: "Limero"
-title: "A long-term project focused on solving real business problems through technology."
+title: "Technology for real business problems"
 description: "Technology consulting focused on solving real operational problems in small businesses."
 links:
   "Website": "https://limero.co"

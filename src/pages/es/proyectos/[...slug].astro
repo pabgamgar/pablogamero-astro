@@ -1,6 +1,7 @@
 ---
 import ProjectLayout from "@/layouts/ProjectLayout.astro";
 import { getCollection, render } from "astro:content";
+import { getSortedPosts, postProjectSlugs } from "@/lib/posts";
 
 export async function getStaticPaths() {
     const projects = await getCollection("proyectos");
@@ -12,16 +13,9 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const blogPosts = await getCollection("blog_es", ({ data }) => !data.draft);
-const relatedPosts = blogPosts
-    .filter((post) => {
-        const projectSlug = project.id;
-        return (
-            post.data.project === projectSlug ||
-            post.data.projects?.includes(projectSlug)
-        );
-    })
-    .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+const relatedPosts = (await getSortedPosts("es")).filter((post) =>
+    postProjectSlugs(post).includes(project.id),
+);
 ---
 
 <ProjectLayout project={project} lang="es" relatedPosts={relatedPosts}>

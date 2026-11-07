@@ -13,7 +13,7 @@ import MainLayout from "@/layouts/MainLayout.astro";
             alt=""
             width="280"
             height="280"
-            class="size-24 no-drag"
+            class="wink size-24 no-drag"
         />
         <h1>404</h1>
         <p class="text-white/70">This page doesn't exist — or it used to and I moved it.</p>
@@ -25,3 +25,23 @@ import MainLayout from "@/layouts/MainLayout.astro";
         </a>
     </div>
 </MainLayout>
+
+<style>
+    @keyframes bob {
+        0%,
+        100% {
+            transform: translateY(0) rotate(0);
+        }
+        50% {
+            transform: translateY(-6px) rotate(-4deg);
+        }
+    }
+    .wink {
+        animation: bob 2.4s var(--ease) infinite;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .wink {
+            animation: none;
+        }
+    }
+</style>

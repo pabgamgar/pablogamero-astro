@@ -1,27 +1,6 @@
 ---
 import MainLayout from "@/layouts/MainLayout.astro";
-import ArticleTile from "@/components/PostTile.astro";
-import BackButton from "@/components/BackButton.astro";
-import { getCollection } from "astro:content";
-
-const blogPosts = await getCollection("blog", ({ data }) => !data.draft);
-const projectEntries = await getCollection("projects");
-const projectLookup = new Map(
-    projectEntries.map((project) => [project.id, project.data.name]),
-);
-const projectMetaForPost = (post: any) => {
-    const slugs = [post.data.project, ...(post.data.projects ?? [])].filter(
-        Boolean,
-    );
-    const uniqueSlugs = [...new Set(slugs)];
-    return uniqueSlugs.map((slug) => ({
-        slug,
-        name: projectLookup.get(slug) ?? slug,
-    }));
-};
-const sortedPosts = blogPosts.sort(
-    (a, b) => b.data.date.valueOf() - a.data.date.valueOf(),
-);
+import BlogIndexView from "@/components/BlogIndexView.astro";
 ---
 
 <MainLayout
@@ -31,30 +10,5 @@ const sortedPosts = blogPosts.sort(
     canon="https://pablogamero.com/blog"
     alt="https://pablogamero.com/es/blog"
 >
-    <div
-        id="content"
-        class="max-w-5xl w-full flex flex-col gap-8 px-4 sm:px-6 md:px-8 items-start"
-    >
-        <BackButton />
-        <div class="flex flex-col gap-2">
-            <h1>Writing</h1>
-            <p class="text-pretty">
-                Documenting the journey of building Limero, shipping products,
-                and learning in public.
-            </p>
-        </div>
-        <div class="flex flex-col gap-2 w-full">
-            {
-                sortedPosts.map((post) => {
-                    return (
-                        <ArticleTile
-                            post={post}
-                            lang="en"
-                            projectMeta={projectMetaForPost(post)}
-                        />
-                    );
-                })
-            }
-        </div>
-    </div>
+    <BlogIndexView lang="en" />
 </MainLayout>
