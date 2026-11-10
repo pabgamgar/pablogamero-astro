@@ -116,18 +116,11 @@ const t = es
             altHref={translatedUrl}
         />
         <header class="flex w-full flex-col gap-3">
-            <h1
-                class="text-3xl leading-tight sm:text-4xl"
-                transition:name={`title-${post.id}`}
-            >
-                {title}
-            </h1>
+            <h1 class="text-3xl leading-tight sm:text-4xl">{title}</h1>
             <div
                 class="flex flex-wrap items-center gap-2 text-sm text-white/70"
             >
-                <time datetime={date.toISOString()} transition:name={`date-${post.id}`}
-                    >{formattedDate}</time
-                >
+                <time datetime={date.toISOString()}>{formattedDate}</time>
                 {
                     projectLabel && (
                         <>
@@ -186,7 +179,6 @@ const t = es
                             <span class="end-text">
                                 <span class="end-title">
                                     {primaryProject.data.name}
-                                    <span aria-hidden="true" class="arrow">→</span>
                                 </span>
                                 <span class="end-sub">{primaryProject.data.title}</span>
                             </span>
@@ -200,7 +192,6 @@ const t = es
                         <span class="end-eyebrow">{t.keep}</span>
                         <span class="end-title">
                             {nextPost.data.title}
-                            <span aria-hidden="true" class="arrow">→</span>
                         </span>
                         <span class="end-sub">{nextPost.data.description}</span>
                     </a>
@@ -387,15 +378,6 @@ const t = es
         font-size: 0.875rem;
         color: var(--muted);
     }
-    .end-card .arrow {
-        display: inline-block;
-        color: var(--teal);
-        transition: transform var(--dur-standard) var(--ease);
-    }
-    .end-card:hover .arrow,
-    .end-card:focus-visible .arrow {
-        transform: translateX(3px);
-    }
     .author {
         grid-column: 1 / -1;
         display: flex;
@@ -420,8 +402,7 @@ const t = es
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .end-card,
-        .end-card .arrow {
+        .end-card {
             transition: none;
         }
     }

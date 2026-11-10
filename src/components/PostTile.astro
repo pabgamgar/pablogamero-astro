@@ -21,16 +21,10 @@ const projectLabel = projectMeta.map((project) => project.name).join(", ");
 <article class="post-tile reveal">
     <a href={postHref(lang, post.id)} class="flex flex-col items-start gap-2">
         <div class="text-sm text-white/60">
-            <time
-                datetime={post.data.date.toISOString()}
-                transition:name={`date-${post.id}`}>{formattedDate}</time
-            >
+            <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
             {projectLabel && <span> • {projectLabel}</span>}
         </div>
-        <h2 class="text-2xl" transition:name={`title-${post.id}`}>
-            {post.data.title}
-            <span aria-hidden="true" class="arrow">→</span>
-        </h2>
+        <h2 class="text-2xl">{post.data.title}</h2>
         <p class="post-description">
             {post.data.description}
         </p>
@@ -74,22 +68,6 @@ const projectLabel = projectMeta.map((project) => project.name).join(", ");
         outline-offset: 2px;
     }
 
-    .arrow {
-        display: inline-block;
-        margin-left: 0.25rem;
-        color: var(--teal);
-        opacity: 0;
-        transform: translateX(-4px);
-        transition:
-            opacity var(--dur-micro) var(--ease),
-            transform var(--dur-standard) var(--ease);
-    }
-    .post-tile:hover .arrow,
-    .post-tile:focus-within .arrow {
-        opacity: 1;
-        transform: none;
-    }
-
     .post-description {
         color: rgba(255, 255, 255, 0.85);
         line-height: 1.6;
@@ -111,8 +89,7 @@ const projectLabel = projectMeta.map((project) => project.name).join(", ");
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .post-tile,
-        .arrow {
+        .post-tile {
             transition: none;
         }
     }
