@@ -20,7 +20,7 @@ const { name, description, stage } = data;
     hover:border-[var(--border-strong)] hover:bg-white/[0.05] transition-colors duration-300"
 >
     <div class="flex items-start justify-between gap-4">
-        <h2 class="text-xl font-medium text-white/90" transition:name={`name-${slug}`}>
+        <h2 class="text-xl font-medium text-white/90">
             {name}
         </h2>
         <StageBadge stage={stage} lang={lang} />
@@ -32,30 +32,11 @@ const { name, description, stage } = data;
 
     <span class="mt-4 inline-flex items-center gap-1 text-sm text-white/50 transition-colors group-hover:text-white/80">
         {lang === "es" ? "Leer más" : "Read more"}
-        <span aria-hidden="true" class="arrow">→</span>
     </span>
 </a>
 
 <style>
     .featured {
         text-decoration: none;
-    }
-    .arrow {
-        display: inline-block;
-        color: var(--teal);
-        transition: transform var(--dur-standard) var(--ease);
-    }
-    .featured:hover .arrow,
-    .featured:focus-visible .arrow {
-        transform: translateX(3px);
-    }
-    @media (prefers-reduced-motion: reduce) {
-        .arrow {
-            transition: none;
-        }
-        .featured:hover .arrow,
-        .featured:focus-visible .arrow {
-            transform: none;
-        }
     }
 </style>
