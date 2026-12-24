@@ -215,6 +215,25 @@ const spanishUrl = lang === "es" ? canon : alt;
                 background: #001414 url("/images/bg.svg") center / cover
                     no-repeat;
             }
+            /* iOS Safari never paints fixed layers under its floating toolbar, which
+               left a flat strip there. On iOS the backdrop is part of the page
+               instead: bg-tile.webp is bg.svg plus its vertical mirror, so it
+               repeats seamlessly, sized to match `cover` on one screen. The ends
+               fade into the base color Safari shows beyond the page. */
+            @supports (-webkit-touch-callout: none) {
+                html {
+                    background:
+                        linear-gradient(#001414, transparent) top / 100% 120px
+                            no-repeat,
+                        linear-gradient(transparent, #001414) bottom / 100%
+                            120px no-repeat,
+                        #001414 url("/images/bg-tile.webp") top center /
+                            max(100vw, 154vh) auto repeat-y;
+                }
+                body::before {
+                    content: none;
+                }
+            }
 
             button,
             input,
