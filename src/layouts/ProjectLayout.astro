@@ -91,21 +91,23 @@ const alt = translated
                     </div>
                 )
             }
-            <div class="flex flex-wrap gap-3">
-                {
-                    Object.entries(links).map(([key, link]) => (
-                        <a
-                            href={link}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="ext-link"
-                        >
-                            {linkLabel(key)}
-                            <span aria-hidden="true" class="ext">↗</span>
-                        </a>
-                    ))
-                }
-            </div>
+            {
+                Object.keys(links).length > 0 && (
+                    <div class="flex flex-wrap gap-3">
+                        {Object.entries(links).map(([key, link]) => (
+                            <a
+                                href={link}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="ext-link"
+                            >
+                                {linkLabel(key)}
+                                <span aria-hidden="true" class="ext">↗</span>
+                            </a>
+                        ))}
+                    </div>
+                )
+            }
         </section>
         <section id="content" class="project-content flex flex-col gap-4">
             <slot />

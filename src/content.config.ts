@@ -9,7 +9,7 @@ export const ProjectItemSchema = z.object({
   summary: z.union([z.string(), z.array(z.string())]).optional(),
   tech: z.array(z.string()).optional(),
   links: z.record(z.string(), z.string()),
-  type: z.enum(["App", "Website", "SaaS", "Web App", "Business", "Startup"]),
+  type: z.enum(["App", "Website", "SaaS", "Web App", "Business", "Startup", "Utility"]),
   featured: z.optional(z.boolean()),
   active: z.boolean().default(true),
   stage: z.optional(z.enum(["building", "maintaining", "paused", "active"])),

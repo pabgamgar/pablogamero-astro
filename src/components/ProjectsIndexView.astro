@@ -2,6 +2,7 @@
 import Breadcrumb from "@/components/Breadcrumb.astro";
 import FeaturedProjectTile from "@/components/FeaturedProjectTile.astro";
 import ProjectTile from "@/components/ProjectTile.astro";
+import UtilityTile from "@/components/UtilityTile.astro";
 import { getCollection } from "astro:content";
 
 interface Props {
@@ -10,7 +11,9 @@ interface Props {
 
 const { lang } = Astro.props;
 const es = lang === "es";
-const projects = await getCollection(es ? "proyectos" : "projects");
+const all = await getCollection(es ? "proyectos" : "projects");
+const utilities = all.filter((p) => p.data.type === "Utility");
+const projects = all.filter((p) => p.data.type !== "Utility");
 const featured = projects.filter((p) => p.data.featured && p.data.active);
 const independent = projects.filter((p) => p.data.active && !p.data.featured);
 const past = projects.filter((p) => !p.data.active && !p.data.featured);
@@ -21,6 +24,7 @@ const t = es
           alt: "/projects",
           title: "Cosas que he construido, estoy construyendo o he discontinuado",
           independent: "Proyectos independientes",
+          utilities: "Pequeñas utilidades",
           past: "Negocios pasados / proyectos discontinuados",
       }
     : {
@@ -28,6 +32,7 @@ const t = es
           alt: "/es/proyectos",
           title: "Things I've built, am building, or discontinued",
           independent: "Independent projects",
+          utilities: "Small utilities",
           past: "Past businesses / discontinued projects",
       };
 ---
@@ -51,6 +56,18 @@ const t = es
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 w-full gap-x-8 gap-y-12">
                     {independent.map((project) => (
                         <ProjectTile project={project} lang={lang} />
+                    ))}
+                </div>
+            </section>
+        )
+    }
+    {
+        utilities.length > 0 && (
+            <section class="flex flex-col gap-6">
+                <h2>{t.utilities}</h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 w-full gap-4">
+                    {utilities.map((project) => (
+                        <UtilityTile project={project} lang={lang} />
                     ))}
                 </div>
             </section>
