@@ -71,7 +71,9 @@ const Tag = href ? "a" : "p";
         }
     </Tag>
 </div>
-<script is:inline>
+{/* ClientRouter skips inline scripts it already ran, so without data-astro-rerun the
+    status stays on the fallback after navigating to another page with this tag. */}
+<script is:inline data-astro-rerun>
     (() => {
         const tags = document.querySelectorAll("[data-status-tag]");
         if (!tags.length) return;
