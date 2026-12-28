@@ -1,0 +1,59 @@
+---
+import type { CollectionEntry } from "astro:content";
+import { projectHref } from "@/lib/posts";
+import { getProjectIcon } from "@/lib/projectMedia";
+
+interface Props {
+    project: CollectionEntry<"projects" | "proyectos">;
+    lang: "en" | "es";
+}
+
+const { project, lang } = Astro.props;
+const { id: slug, data } = project;
+const { name, description } = data;
+const icon = getProjectIcon(slug);
+---
+
+<a
+    href={projectHref(lang, slug)}
+    class="utility reveal flex items-start gap-4 rounded-xl text-white
+    border border-[var(--border)] bg-white/[0.03] p-4
+    hover:border-[var(--border-strong)] hover:bg-white/[0.05] transition-colors duration-300"
+>
+    {
+        icon && (
+            <img
+                src={icon}
+                alt=""
+                width="128"
+                height="128"
+                class="icon size-12 shrink-0 rounded-xl"
+                loading="lazy"
+            />
+        )
+    }
+    <div class="flex flex-col gap-1">
+        <h3>{name}</h3>
+        <p class="text-pretty text-sm text-white/65">{description}</p>
+    </div>
+</a>
+
+<style>
+    .utility {
+        text-decoration: none;
+    }
+    .icon {
+        transition: transform var(--dur-standard) var(--ease);
+    }
+    .utility:hover .icon {
+        transform: rotate(-6deg);
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .icon {
+            transition: none;
+        }
+        .utility:hover .icon {
+            transform: none;
+        }
+    }
+</style>
